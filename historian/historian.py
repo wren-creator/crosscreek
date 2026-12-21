@@ -46,7 +46,7 @@ def poll_loop():
         try:
             if not mb.connected:
                 mb.connect()
-            ir = mb.read_input_registers(0, 16, slave=1)
+            ir = mb.read_input_registers(0, count=16, device_id=1)
             if not ir.isError():
                 # RO plant input registers: 3 = RO2 conductivity, 6 = DI tank,
                 # 7 = loop pressure (see plc-water/mapfile.py)

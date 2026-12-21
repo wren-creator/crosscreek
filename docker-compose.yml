@@ -63,6 +63,32 @@ services:
       timeout: 5s
       retries: 6
 
+  # plc-water's sibling: same RO plant control program, same field map, run
+  # on pymodbus 3.16's current server API instead of the classic 3.6.x one.
+  # Runs standalone with its own seeded field values (not wired to
+  # process-sim), useful for comparing attack/recon behaviour and protocol
+  # internals across old vs. current pymodbus. See plc.py for why 3.16
+  # needed a real rewrite rather than a version bump.
+  plc-water-modern:
+    <<: *common
+    build: ./plc/water-openplc-modern
+    container_name: crosscreek-plc-water-modern
+    environment:
+      MODBUS_WRITE_OPEN: "${MODBUS_WRITE_OPEN:-1}"
+      PLC_WATER_PASS: "${PLC_WATER_PASS:-1100}"
+      PLC_WATER_PORT: "10502"
+      DEFAULT_CREDS: "${DEFAULT_CREDS:-1}"
+    ports:
+      - "127.0.0.1:5021:10502"   # Modbus/TCP
+      - "127.0.0.1:8074:8080"   # OpenPLC runtime web UI
+    networks:
+      ot-net: { ipv4_address: 172.30.40.23 }
+    healthcheck:
+      test: ["CMD-SHELL", "python3 -c \"import socket;socket.create_connection(('127.0.0.1',10502),3)\""]
+      interval: 15s
+      timeout: 5s
+      retries: 6
+
   plc-dosing:
     <<: *common
     build: ./plc/dosing-enip

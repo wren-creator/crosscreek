@@ -86,6 +86,7 @@ docker exec -it crosscreek-attacker bash
 | `docker-compose.yml` | the range, flat topology: six segments, `127.0.0.1` bindings, weaknesses on |
 | `docker-compose.segmented.yml` | override that applies the defended topology |
 | `plc/water-openplc/` | OpenPLC runtime, the RO demineralisation plant logic, Modbus/TCP |
+| `plc/water-openplc-modern/` | same plant logic, pymodbus 3.16 sibling of the above, standalone, see `docs/architecture.md` |
 | `plc/dosing-enip/` | Allen-Bradley-style NaOH dosing controller, EtherNet/IP (CIP) |
 | `plc/power-s7/` | STEMENS-style substation RTU, S7comm |
 | `process-sim/` | the physics: RO conductivity and recovery, DI tank and loop, bus frequency, breaker state |
@@ -138,6 +139,8 @@ Everything else:
 | power HMI | `127.0.0.1:8072` | substation operator screen |
 | water PLC (OpenPLC UI) | `127.0.0.1:8073` | runtime web UI, used for the logic-download exercise |
 | water PLC (Modbus) | `127.0.0.1:5020` | Modbus/TCP, container port 10502 (off the IANA default 502, see recon below) |
+| water PLC modern (Modbus) | `127.0.0.1:5021` | same RO plant logic on pymodbus 3.16 instead of 3.6.x/3.12.x, standalone, not wired to process-sim, see `docs/architecture.md` |
+| water PLC modern (OpenPLC UI) | `127.0.0.1:8074` | runtime web UI for the service above |
 | dosing PLC (CIP) | `127.0.0.1:4840` | EtherNet/IP, container port 54818 (off the IANA default 44818) |
 | substation RTU (S7) | `127.0.0.1:1020` | S7comm, container port 10102 (off the IANA default 102) |
 | IDS events | `127.0.0.1:9411` | Suricata EVE tail, segmented mode only |
