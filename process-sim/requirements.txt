@@ -1,4 +1,4 @@
-pymodbus==3.6.9
+pymodbus==3.12.0
 python-snap7==3.2.1
-cpppo==5.2.2
+cpppo==5.2.5
 Flask==3.1.3

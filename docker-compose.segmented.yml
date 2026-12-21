@@ -21,6 +21,11 @@ services:
       MODBUS_WRITE_OPEN: "0"             # PLC-side source allowlist enforced
       DEFAULT_CREDS: "0"
 
+  plc-water-modern:
+    environment:
+      MODBUS_WRITE_OPEN: "0"
+      DEFAULT_CREDS: "0"
+
   plc-dosing:
     environment:
       ENIP_ALLOW_LOGIC_DOWNLOAD: "0"     # controller keyswitch in RUN

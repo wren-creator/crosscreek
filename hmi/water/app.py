@@ -93,9 +93,9 @@ def logout():
 @app.get("/api/state")
 def api_state():
     c = plc()
-    co = c.read_coils(0, 24, slave=1)
-    di = c.read_discrete_inputs(0, 16, slave=1)
-    ir = c.read_input_registers(0, 16, slave=1)
+    co = c.read_coils(0, count=24, device_id=1)
+    di = c.read_discrete_inputs(0, count=16, device_id=1)
+    ir = c.read_input_registers(0, count=16, device_id=1)
     if any(r.isError() for r in (co, di, ir)):
         return jsonify(error="plc unreachable"), 502
     b, d = co.bits, di.bits
@@ -156,16 +156,16 @@ def api_cmd():
     cmd = request.json or {}
     action = cmd.get("action")
     if action == "mode":
-        c.write_coil(W.HAND_COIL[cmd["which"]], cmd["hand"] == "HAND", slave=1)
+        c.write_coil(W.HAND_COIL[cmd["which"]], cmd["hand"] == "HAND", device_id=1)
     elif action == "pump":
-        c.write_coil(W.RUN_COIL[cmd["which"]], bool(cmd["on"]), slave=1)
+        c.write_coil(W.RUN_COIL[cmd["which"]], bool(cmd["on"]), device_id=1)
     elif action == "seq":
-        c.write_coil(W.SEQ_COIL[cmd["which"]], bool(cmd["on"]), slave=1)
+        c.write_coil(W.SEQ_COIL[cmd["which"]], bool(cmd["on"]), device_id=1)
     elif action == "abnahme":
-        c.write_coil(W.CO_ABNAHME, bool(cmd["on"]), slave=1)
+        c.write_coil(W.CO_ABNAHME, bool(cmd["on"]), device_id=1)
     elif action == "sp":
         reg, scale = SP[cmd["name"]]
-        c.write_register(reg, int(round(float(cmd["value"]) * scale)), slave=1)
+        c.write_register(reg, int(round(float(cmd["value"]) * scale)), device_id=1)
     else:
         return jsonify(error="unknown action"), 400
     return jsonify(ok=True)

@@ -149,6 +149,22 @@ cut the NaOH inter-pass dose and CO2 breaks through (RO2 conductivity climbs);
 stop the loop pump and the pressure bleeds out. The full Modbus map is in
 `plc/water-openplc/mapfile.py`.
 
+### plc-water-modern: the same plant on a newer pymodbus
+
+`plc-water-modern` runs the identical control program and field map as
+`plc-water`, on pymodbus 3.16 instead of the 3.6.x/3.12.x line. pymodbus
+removed the synchronous datastore API that `plc-water`'s scan loop relies on
+(no in-process `getValues`/`setValues` left, and discrete inputs/input
+registers have no write opcode on the wire at all), so this is a real second
+implementation, not a version bump: coils and holding registers go through a
+loopback Modbus client (the scan loop talks to its own server exactly like
+any other client would), while the derived DI/IR values are injected on each
+read via pymodbus's `action=` callback on a `SimDevice`. It runs standalone
+with its own seeded field values, it is not wired to `process-sim`, so treat
+it as a protocol-stack comparison target (same recon/attack technique, two
+pymodbus generations), not a second physical plant model. See
+`plc/water-openplc-modern/plc.py` for the full explanation.
+
 ### The dosing logic-download stand-in (scenario 8)
 
 A true Studio 5000 download is not reproducible without Rockwell tooling.

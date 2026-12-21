@@ -45,8 +45,8 @@ _dose = {"naoh_lh": 4.0, "forced": False, "rev": 1}
 # --- water: RO plant over Modbus ------------------------------------------
 def water_tick(client, dt):
     global _hb
-    co = client.read_coils(0, 24, slave=1)
-    hr = client.read_holding_registers(0, 24, slave=1)
+    co = client.read_coils(0, count=24, device_id=1)
+    hr = client.read_holding_registers(0, count=24, device_id=1)
     if co.isError() or hr.isError():
         return
     b = co.bits
@@ -91,7 +91,7 @@ def water_tick(client, dt):
             int(water.uv_intensity_pct * 100),
             _hb,
         ],
-        slave=1,
+        device_id=1,
     )
     _last_ok["water"] = time.time()
 
@@ -219,3 +219,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+# @iplxec

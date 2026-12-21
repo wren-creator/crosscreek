@@ -20,9 +20,9 @@ from functools import wraps
 
 from flask import Flask, Response, jsonify, request
 from pymodbus.datastore import (
+    ModbusDeviceContext,
     ModbusSequentialDataBlock,
     ModbusServerContext,
-    ModbusSlaveContext,
 )
 from pymodbus.server import StartTcpServer
 
@@ -37,14 +37,18 @@ ACTIVE_PATH = os.path.join(RUNTIME_DIR, "active.py")
 GOLDEN_PATH = "/plc/logic/golden_water.py"
 
 # --- Modbus datastore ------------------------------------------------------
-_slave = ModbusSlaveContext(
-    di=ModbusSequentialDataBlock(0, [0] * 32),
-    co=ModbusSequentialDataBlock(0, [0] * 40),
-    hr=ModbusSequentialDataBlock(0, [0] * 64),
-    ir=ModbusSequentialDataBlock(0, [0] * 32),
-    zero_mode=True,
+# pymodbus dropped zero_mode (and ModbusSlaveContext along with it) back at
+# 3.9.x: ModbusDeviceContext.getValues/setValues now always do address += 1
+# before indexing the block. Building each block at address=1 instead of 0
+# cancels that out, so every rd()/wr() call below still addresses register 0
+# as register 0, matching mapfile.py's 0-based constants exactly as before.
+_slave = ModbusDeviceContext(
+    di=ModbusSequentialDataBlock(1, [0] * 32),
+    co=ModbusSequentialDataBlock(1, [0] * 40),
+    hr=ModbusSequentialDataBlock(1, [0] * 64),
+    ir=ModbusSequentialDataBlock(1, [0] * 32),
 )
-CTX = ModbusServerContext(slaves={1: _slave}, single=False)
+CTX = ModbusServerContext(devices={1: _slave}, single=False)
 _lock = threading.Lock()
 
 
